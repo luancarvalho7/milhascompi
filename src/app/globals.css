@@ -96,9 +96,9 @@ button {
 }
 
 .journey-stage[data-phase="loading"][data-loader-kind="topbar"] {
-  opacity: 0.94;
-  filter: saturate(0.94) brightness(0.98);
-  transform: translateY(-2px) scale(0.998);
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(-16px) scale(0.985);
 }
 
 .journey-stage[data-phase="entering"] {
@@ -109,6 +109,7 @@ button {
 .journey-stage[data-phase="entering"] .brand-logo,
 .journey-stage[data-phase="entering"] .intro-title,
 .journey-stage[data-phase="entering"] .question-title,
+.journey-stage[data-phase="entering"] .question-eyebrow,
 .journey-stage[data-phase="entering"] .intro-copy,
 .journey-stage[data-phase="entering"] .gold-divider,
 .journey-stage[data-phase="entering"] .credit-card-visual,
@@ -342,24 +343,24 @@ button {
     transform: translateY(0) scale(1);
   }
 
-  55% {
-    opacity: 0.78;
-    filter: blur(2px);
-    transform: translateY(-6px) scale(0.995);
+  60% {
+    opacity: 0.72;
+    filter: blur(1.5px);
+    transform: translateY(-4px) scale(0.997);
   }
 
   100% {
-    opacity: 0;
-    filter: blur(10px);
-    transform: translateY(-18px) scale(0.985);
+    opacity: 0.18;
+    filter: blur(6px);
+    transform: translateY(-10px) scale(0.992);
   }
 }
 
 @keyframes stage-enter {
   0% {
-    opacity: 0;
-    filter: blur(10px);
-    transform: translateY(18px) scale(0.99);
+    opacity: 0.24;
+    filter: blur(6px);
+    transform: translateY(12px) scale(0.995);
   }
 
   100% {
@@ -613,6 +614,15 @@ button {
   line-height: 1.02;
 }
 
+.question-eyebrow {
+  margin: 20px 0 0;
+  color: rgba(249, 239, 224, 0.54);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
 .question-title span,
 .result-title span,
 .result-copy span {
@@ -747,6 +757,96 @@ button {
 .text-entry-controls {
   bottom: 22px;
   gap: 34px;
+}
+
+.registration-screen {
+  overflow: hidden;
+}
+
+.registration-screen::-webkit-scrollbar,
+.registration-content::-webkit-scrollbar,
+.question-flow-content::-webkit-scrollbar {
+  display: none;
+}
+
+.registration-content {
+  padding: 74px 24px 26px;
+}
+
+.registration-title {
+  margin-top: 14px;
+}
+
+.registration-stack {
+  max-width: 343px;
+  margin-top: 22px;
+}
+
+.registration-inline {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1.4fr) minmax(104px, 0.7fr);
+  gap: 10px;
+}
+
+.registration-inline .text-entry-card,
+.registration-stack > .text-entry-card {
+  min-height: 82px;
+  padding: 16px 18px;
+}
+
+.registration-card-age .text-entry-input {
+  text-align: center;
+}
+
+.registration-controls {
+  gap: 28px;
+}
+
+.question-flow-screen {
+  overflow: hidden;
+}
+
+.question-flow-content {
+  overflow-y: auto;
+  padding: 74px 24px 24px;
+  scrollbar-width: none;
+}
+
+.question-flow-content .options-stack {
+  flex: 0 0 auto;
+}
+
+.question-flow-controls {
+  position: static;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  width: 100%;
+  margin-top: 28px;
+  padding: 2px 0 6px;
+  gap: 26px;
+}
+
+.question-flow-controls .progress-dots {
+  max-width: 100%;
+}
+
+.text-question-content {
+  padding: 80px 24px 24px;
+}
+
+.trip-text-stack {
+  max-width: 343px;
+  margin-top: 24px;
+}
+
+.trip-text-card {
+  min-height: 88px;
+}
+
+.trip-text-controls {
+  gap: 26px;
 }
 
 .spending-options {
@@ -921,7 +1021,7 @@ button {
 }
 
 .focus-content {
-  padding: 82px 24px 176px;
+  padding: 78px 24px 24px;
 }
 
 .focus-title {
@@ -949,7 +1049,6 @@ button {
 }
 
 .focus-controls {
-  bottom: 22px;
   gap: 34px;
 }
 
