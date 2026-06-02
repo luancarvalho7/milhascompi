@@ -32,11 +32,14 @@ type JourneyOption = {
 };
 
 type JourneyAnswerKey =
+  | "fullName"
+  | "cpf"
   | "monthlySpending"
   | "cardConcentration"
   | "travelGoal"
   | "travelCompanion"
   | "idealTrip"
+  | "dreamTripDetails"
   | "currentCards"
   | "bankRelationship"
   | "spendingBehavior"
@@ -52,6 +55,7 @@ type FocusScreenConfig = {
 
 const spendingOptions = ["Até R$5k", "R$5k - R$15k", "R$15k - R$30k", "R$30k+"];
 const cardOptions = ["Sim", "Não", "Mais ou menos"];
+const dreamTripOptionLabel = "Viagem dos sonhos";
 const transitionTiming = {
   press: 90,
   exit: 260,
@@ -100,7 +104,7 @@ const focusScreenConfigs: FocusScreenConfig[] = [
       { label: "Próxima viagem ideal", icon: MapPin },
       { label: "Viajar mais vezes", icon: Plane },
       { label: "Mais conforto", icon: Armchair },
-      { label: "Destino dos sonhos", icon: Sparkles },
+      { label: dreamTripOptionLabel, icon: Sparkles },
     ],
     prompts: [
       "Qual foi sua última viagem e como você comprou as passagens?",
@@ -176,6 +180,28 @@ const focusScreenConfigs: FocusScreenConfig[] = [
   },
 ];
 
+function formatCpf(value: string) {
+  const digits = value.replace(/\D/g, "").slice(0, 11);
+
+  if (digits.length <= 3) {
+    return digits;
+  }
+
+  if (digits.length <= 6) {
+    return `${digits.slice(0, 3)}.${digits.slice(3)}`;
+  }
+
+  if (digits.length <= 9) {
+    return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6)}`;
+  }
+
+  return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9)}`;
+}
+
+function hasCompletedCpf(value?: string) {
+  return value?.replace(/\D/g, "").length === 11;
+}
+
 function StepCounter({
   currentStep,
   totalSteps,
@@ -214,9 +240,11 @@ function ProgressDots({
 function RoundNextButton({
   label,
   onClick,
+  disabled = false,
 }: {
   label: string;
   onClick: () => void;
+  disabled?: boolean;
 }) {
   return (
     <button
@@ -224,6 +252,7 @@ function RoundNextButton({
       type="button"
       aria-label={label}
       onClick={onClick}
+      disabled={disabled}
     >
       <ArrowRight size={34} strokeWidth={1.8} />
     </button>
@@ -326,36 +355,66 @@ function CreditCardVisual() {
   );
 }
 
-function IntroScreen({
-  onNext,
+function TextEntryScreen({
+  currentStep,
   totalSteps,
+  title,
+  fieldLabel,
+  placeholder,
+  value,
+  onChange,
+  onNext,
+  nextLabel,
+  canAdvance,
+  inputMode = "text",
+  autoComplete,
+  maxLength,
 }: {
-  onNext: () => void;
+  currentStep: number;
   totalSteps: number;
+  title: ReactNode;
+  fieldLabel: string;
+  placeholder: string;
+  value: string;
+  onChange: (value: string) => void;
+  onNext: () => void;
+  nextLabel: string;
+  canAdvance: boolean;
+  inputMode?: "text" | "numeric";
+  autoComplete?: string;
+  maxLength?: number;
 }) {
   return (
-    <section className="journey-screen intro-screen">
-      <div className="screen-content intro-content">
-        <StepCounter currentStep={1} totalSteps={totalSteps} />
-        <BrandLogo />
-        <h1 className="intro-title">
-          Você pode estar
-          <span>desperdiçando</span>
-          viagens todos
-          <br />
-          os meses.
-        </h1>
-        <span className="gold-divider" />
-        <p className="intro-copy">
-          Descubra em menos
-          <br />
-          de 2 minutos.
-        </p>
+    <section className="journey-screen question-screen text-entry-screen">
+      <div className="screen-content question-content text-entry-content">
+        <StepCounter currentStep={currentStep} totalSteps={totalSteps} />
+        <h2 className="question-title text-entry-title">{title}</h2>
+        <div className="options-stack text-entry-stack">
+          <label className="text-entry-card" data-filled={value.trim() ? true : undefined}>
+            <span className="text-entry-label">{fieldLabel}</span>
+            <input
+              aria-label={fieldLabel}
+              autoComplete={autoComplete}
+              className="text-entry-input"
+              inputMode={inputMode}
+              maxLength={maxLength}
+              placeholder={placeholder}
+              type="text"
+              value={value}
+              onChange={(event) => onChange(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && canAdvance) {
+                  event.preventDefault();
+                  onNext();
+                }
+              }}
+            />
+          </label>
+        </div>
       </div>
-      <div className="planet-glow" aria-hidden="true" />
-      <div className="bottom-controls">
-        <RoundNextButton label="Avançar para tela 2" onClick={onNext} />
-        <ProgressDots activeIndex={0} total={totalSteps} />
+      <div className="bottom-controls text-entry-controls">
+        <RoundNextButton disabled={!canAdvance} label={nextLabel} onClick={onNext} />
+        <ProgressDots activeIndex={currentStep - 1} total={totalSteps} />
       </div>
     </section>
   );
@@ -375,7 +434,7 @@ function SpendingScreen({
   return (
     <section className="journey-screen question-screen spending-screen">
       <div className="screen-content question-content spending-content">
-        <StepCounter currentStep={2} totalSteps={totalSteps} />
+        <StepCounter currentStep={3} totalSteps={totalSteps} />
         <h2 className="question-title">
           Quanto você <span>gasta</span>
           <br />
@@ -394,8 +453,8 @@ function SpendingScreen({
         </div>
       </div>
       <div className="bottom-controls">
-        <RoundNextButton label="Avançar para tela 3" onClick={onNext} />
-        <ProgressDots activeIndex={1} total={totalSteps} />
+        <RoundNextButton label="Avançar para cartão principal" onClick={onNext} />
+        <ProgressDots activeIndex={2} total={totalSteps} />
       </div>
     </section>
   );
@@ -415,7 +474,7 @@ function CardScreen({
   return (
     <section className="journey-screen question-screen card-screen">
       <div className="screen-content question-content card-content">
-        <StepCounter currentStep={3} totalSteps={totalSteps} />
+        <StepCounter currentStep={4} totalSteps={totalSteps} />
         <h2 className="question-title card-question">
           Você <span>concentra</span> seus
           <br />
@@ -437,8 +496,8 @@ function CardScreen({
         </div>
       </div>
       <div className="bottom-controls">
-        <RoundNextButton label="Avançar para tela 4" onClick={onNext} />
-        <ProgressDots activeIndex={2} total={totalSteps} />
+        <RoundNextButton label="Avançar para objetivo da viagem" onClick={onNext} />
+        <ProgressDots activeIndex={3} total={totalSteps} />
       </div>
     </section>
   );
@@ -462,7 +521,7 @@ function GoalScreen({
         <span className="seat-shape" />
       </div>
       <div className="screen-content question-content goal-content">
-        <StepCounter currentStep={4} totalSteps={totalSteps} />
+        <StepCounter currentStep={5} totalSteps={totalSteps} />
         <h2 className="question-title goal-question">
           O que você gostaria
           <br />
@@ -484,8 +543,8 @@ function GoalScreen({
         </div>
       </div>
       <div className="bottom-controls goal-controls">
-        <RoundNextButton label="Avançar para perfil" onClick={onNext} />
-        <ProgressDots activeIndex={3} total={totalSteps} />
+        <RoundNextButton label="Avançar para companhia de viagem" onClick={onNext} />
+        <ProgressDots activeIndex={4} total={totalSteps} />
       </div>
     </section>
   );
@@ -645,10 +704,12 @@ export function LumarJourney() {
   const [fakeProgress, setFakeProgress] = useState(0);
   const progressAnimationFrameRef = useRef<number | null>(null);
   const transitionLockedRef = useRef(false);
-  const totalSteps = 6 + focusScreenConfigs.length;
+  const shouldAskDreamTripDetails = answers.idealTrip === dreamTripOptionLabel;
+  const totalSteps = 13 + (shouldAskDreamTripDetails ? 1 : 0);
+  const detailStepOffset = shouldAskDreamTripDetails ? 1 : 0;
 
   const getTransitionMeta = (currentStep: number, nextStep: number) => {
-    const useCenteredLoader = currentStep === 0 || nextStep === totalSteps - 1;
+    const useCenteredLoader = nextStep === totalSteps - 1;
     const ratio = nextStep / Math.max(1, totalSteps - 1);
     const exaggeratedProgress = Math.min(94, Math.round(42 + Math.pow(ratio, 0.58) * 50));
 
@@ -712,8 +773,46 @@ export function LumarJourney() {
     goNext();
   };
 
+  const setAnswer = (key: JourneyAnswerKey, value: string) => {
+    setAnswers((current) => ({
+      ...current,
+      [key]: value,
+    }));
+  };
+
+  const remainingFocusScreens = focusScreenConfigs.slice(2);
+
   const screens = [
-    <IntroScreen key="intro" onNext={goNext} totalSteps={totalSteps} />,
+    <TextEntryScreen
+      key="full-name"
+      canAdvance={Boolean(answers.fullName?.trim())}
+      currentStep={1}
+      fieldLabel="Nome"
+      nextLabel="Avançar para CPF"
+      onChange={(value) => setAnswer("fullName", value)}
+      onNext={goNext}
+      placeholder="Digite seu nome completo"
+      title={<>Nome</>}
+      totalSteps={totalSteps}
+      value={answers.fullName ?? ""}
+      autoComplete="name"
+    />,
+    <TextEntryScreen
+      key="cpf"
+      canAdvance={hasCompletedCpf(answers.cpf)}
+      currentStep={2}
+      fieldLabel="CPF"
+      inputMode="numeric"
+      maxLength={14}
+      nextLabel="Avançar para gastos mensais"
+      onChange={(value) => setAnswer("cpf", formatCpf(value))}
+      onNext={goNext}
+      placeholder="000.000.000-00"
+      title={<>CPF</>}
+      totalSteps={totalSteps}
+      value={answers.cpf ?? ""}
+      autoComplete="off"
+    />,
     <SpendingScreen
       key="spending"
       onNext={goNext}
@@ -735,11 +834,46 @@ export function LumarJourney() {
       selectedValue={answers.travelGoal}
       totalSteps={totalSteps}
     />,
-    ...focusScreenConfigs.map((config, index) => (
+    ...focusScreenConfigs.slice(0, 2).map((config, index) => (
       <FocusQuestionScreen
         key={config.id}
         config={config}
-        currentStep={index + 5}
+        currentStep={index + 6}
+        onNext={goNext}
+        onSelect={(value) => selectAnswer(config.id, value)}
+        selectedValue={answers[config.id]}
+        totalSteps={totalSteps}
+      />
+    )),
+    ...(shouldAskDreamTripDetails
+      ? [
+          <TextEntryScreen
+            key="dream-trip-details"
+            canAdvance={Boolean(answers.dreamTripDetails?.trim())}
+            currentStep={8}
+            fieldLabel="Viagem dos sonhos"
+            nextLabel="Avançar para cartões"
+            onChange={(value) => setAnswer("dreamTripDetails", value)}
+            onNext={goNext}
+            placeholder="Conte qual viagem você quer realizar"
+            title={
+              <>
+                Qual e a sua
+                <br />
+                viagem dos sonhos?
+              </>
+            }
+            totalSteps={totalSteps}
+            value={answers.dreamTripDetails ?? ""}
+            autoComplete="off"
+          />,
+        ]
+      : []),
+    ...remainingFocusScreens.map((config, index) => (
+      <FocusQuestionScreen
+        key={config.id}
+        config={config}
+        currentStep={8 + detailStepOffset + index}
         onNext={goNext}
         onSelect={(value) => selectAnswer(config.id, value)}
         selectedValue={answers[config.id]}
